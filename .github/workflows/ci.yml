@@ -16,6 +16,6 @@ jobs:
       - run: npm install -g citeproc-test-runner
       - run: |
           cslrun -a --reporter spec 2>&1 | tee test-output.txt
-          if grep -qE '[0-9]+ failing' test-output.txt; then
+          if grep -qE '[0-9]+ failing' test-output.txt || ! grep -qE '[0-9]+ passing' test-output.txt; then
             exit 1
           fi
