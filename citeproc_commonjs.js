@@ -21524,9 +21524,12 @@ CSL.Util.FlipFlopper = function(state) {
     
     function _doppelString(str) {
         var forcedSpaces = [];
-        // Normalize markup
-        str = str.replace(/(<span)\s+(style=\"font-variant:)\s*(small-caps);?\"[^>]*(>)/g, "$1 $2$3;\"$4");
-        str = str.replace(/(<span)\s+(class=\"no(?:case|decor)\")[^>]*(>)/g, "$1 $2$3");
+        // Normalize markup. Checking first via `indexOf` is an optimization - most strings won't have a <span>
+        // so the two replaces would be no-ops.
+        if (str.indexOf("<span") > -1) {
+            str = str.replace(/(<span)\s+(style=\"font-variant:)\s*(small-caps);?\"[^>]*(>)/g, "$1 $2$3;\"$4");
+            str = str.replace(/(<span)\s+(class=\"no(?:case|decor)\")[^>]*(>)/g, "$1 $2$3");
+        }
 
         var match = str.match(_tagRex.matchAll);
         if (!match) {
