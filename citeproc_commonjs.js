@@ -21450,6 +21450,8 @@ CSL.Util.FlipFlopper = function(state) {
         };
     }());
 
+    var _apostropheRex = new RegExp("(" + CSL.ROMANESQUE_REGEXP.source + ")\u2019(" + CSL.ROMANESQUE_REGEXP.source + ")", "g");
+
     function _tryOpen(tag, pos) {
         var params = _nestingState[_nestingState.length - 1];
         if (!params || tag.match(params.opener)) {
@@ -21713,8 +21715,10 @@ CSL.Util.FlipFlopper = function(state) {
         if (str.slice(0, 1) === " " && !str.match(/^\s+[\'\"]/)) {
             leadingSpace = true;
         }
-        var rex = new RegExp("(" + CSL.ROMANESQUE_REGEXP.source + ")\u2019(" + CSL.ROMANESQUE_REGEXP.source + ")", "g");
-        var str = " " + str.replace(rex, "$1\'$2");
+        // Most strings won't have U+2019 so _apostropheRex wouldn't match. In these cases, it's
+        // slighly faster to check first via `indexOf`. But the more important optimization is not
+        // to define the regexp inside this function.
+        var str = " " + (str.indexOf("\u2019") === -1 ? str : str.replace(_apostropheRex, "$1\'$2"));
         var doppel = _doppelString(str);
         if (doppel.tags.length === 0) {
             return;
